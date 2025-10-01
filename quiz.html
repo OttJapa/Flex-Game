@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flexbox Quiz: A Prova Final</title>
+    <!-- Carrega o Tailwind CSS para estilização moderna e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Cores Temáticas de Thrones: Ouro, Vermelho Sangue, Pedra Escura */
+        :root {
+            --house-gold: #D4AF37; /* Gold/Ouro */
+            --house-red: #8B0000; /* Deep Red/Vermelho Escuro */
+            --house-stone: #1c1c1c; /* Background Quase Preto */
+            --house-silver: #A9A9A9; /* Silver/Prata */
+        }
+        body {
+            /* Usando Georgia como uma fonte serifada forte para tema medieval */
+            font-family: 'Georgia', serif; 
+            background-color: var(--house-stone);
+            color: var(--house-silver);
+        }
+        
+        /* Estilo dos Botões de Controle e Navegação */
+        .button-control {
+            background-color: var(--house-gold);
+            color: #1c1c1c;
+            padding: 10px 16px;
+            border-radius: 4px;
+            border: 2px solid var(--house-silver);
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 3px 3px 0 #1c1c1c;
+            transition: background-color 0.2s, transform 0.1s, box-shadow 0.1s;
+        }
+        .button-control:hover {
+            background-color: #C1992A;
+            transform: translateY(-2px);
+            box-shadow: 5px 5px 0 #1c1c1c;
+        }
+        .active-btn {
+            background-color: var(--house-red) !important;
+            color: white;
+            box-shadow: 0 0 0 3px var(--house-gold);
+            transform: none;
+        }
+        .nav-btn {
+            background-color: #383838; /* Botões de navegação não-ativos */
+            color: var(--house-gold);
+        }
+
+        /* 1. Estilização para o Contêiner da Pergunta (Mais visível) */
+        .question-container-styled {
+            margin-bottom: 1.5rem; /* Mais espaço entre perguntas */
+            padding: 1.5rem; /* Mais padding interno */
+            border: 3px solid var(--house-silver); /* Borda mais grossa */
+            border-radius: 10px;
+            background-color: #282828; /* Fundo escuro sutilmente diferente */
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5); /* Sombra forte */
+        }
+        
+        /* 2. Estilo específico para as opções do quiz (Mais visível) */
+        .quiz-option {
+            cursor: pointer;
+            padding: 1.25rem; /* Mais padding para maior área de toque */
+            margin-bottom: 0.75rem;
+            border-radius: 8px;
+            background-color: #383838;
+            border: 2px solid var(--house-silver);
+            transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+            font-size: 1.1rem; /* Fonte um pouco maior */
+        }
+        .quiz-option:hover {
+            background-color: #4a4a4a;
+            border-color: var(--house-gold);
+        }
+        .selected-option {
+            border-color: var(--house-gold);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.7); /* Brilho mais forte */
+            background-color: #554823;
+        }
+        /* Cores de feedback mais fortes */
+        .correct {
+            background-color: #2E8B57; /* Verde Musgo Escuro */
+            border-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+        .incorrect {
+            background-color: #C9302C; /* Vermelho Tijolo Forte */
+            border-color: #F44336;
+            color: white;
+            font-weight: bold;
+        }
+        
+        /* 3. Estilização para a Área de Resultados (Mais visível) */
+        .results-area-styled {
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.5);
+            background-color: #383838;
+        }
+        .results-area-win {
+            border-color: #4CAF50 !important;
+            background-color: #1a4d1a !important; /* Fundo verde escuro para vitória */
+            color: white !important;
+        }
+        .results-area-fail {
+            border-color: var(--house-red) !important;
+            background-color: #4d1919 !important; /* Fundo vermelho escuro para falha */
+            color: white !important;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen">
+
+    <main class="w-full max-w-4xl mx-auto">
+        
+        <!-- Navegação Principal -->
+        <nav class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4 mb-12 p-3 bg-[#2c2c2c] shadow-2xl rounded-lg border-2 border-amber-500">
+            <a href="index.html" class="button-control nav-btn text-center">
+                1. O Mestre dos Códigos (Explicações)
+            </a>
+            <a href="jogos.html" class="button-control nav-btn text-center">
+                2. Treinamento de Batalha (Jogo)
+            </a>
+            <span class="button-control active-btn text-center">
+                3. A Prova Final (Aqui!)
+            </span>
+        </nav>
+
+        <h1 class="text-4xl font-extrabold text-center mb-6 md:text-5xl text-house-gold">
+            👑 A Prova Final de Flexbox
+        </h1>
+        <p class="text-lg text-center mb-8 text-gray-300">
+            Responda às **6 perguntas** do Mestre dos Códigos para provar seu domínio sobre o Flexbox e conquistar o seu trono!
+        </p>
+
+        <!-- Área do Quiz -->
+        <section id="quiz-container" class="bg-[#2c2c2c] p-4 md:p-8 rounded-xl shadow-2xl border border-house-silver">
+            
+            <div id="questions-list">
+                <!-- As perguntas serão injetadas aqui pelo JavaScript -->
+            </div>
+
+            <!-- RESULTADO FINAL (Mais Visível) -->
+            <div id="results-area" class="mt-8 hidden p-6 rounded-lg text-center border-4 results-area-styled">
+                <h2 id="final-message" class="text-3xl font-extrabold text-house-gold mb-4"></h2>
+                <p id="score-display" class="text-2xl mb-6 text-house-silver"></p>
+                <button id="restart-button" class="button-control bg-house-red hover:bg-red-900 text-white">
+                    Recomeçar a Prova
+                </button>
+            </div>
+
+            <button id="submit-button" class="button-control w-full mt-8 bg-house-gold text-stone-900">
+                Submeter Respostas
+            </button>
+            
+        </section>
+
+    </main>
+
+    <script>
+        // Função de embaralhamento (Fisher-Yates)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // --- Configuração Original das Perguntas do Quiz (6 PERGUNTAS AGORA) ---
+        const originalQuestions = [
+            {
+                question: "1. Qual propriedade você deve aplicar ao contêiner pai para ativá-lo como um **Flex Container**?",
+                options: ["display: block", "display: flex", "display: grid", "display: inline"],
+                answer: "display: flex"
+            },
+            {
+                question: "2. Qual propriedade é usada para distribuir o espaço entre os itens ao longo do **Eixo Principal** (horizontal, por padrão)?",
+                options: ["align-items", "flex-direction", "justify-content", "flex-wrap"],
+                answer: "justify-content"
+            },
+            {
+                question: "3. Se você quer centralizar um item verticalmente (no **Eixo Cruzado**), qual propriedade deve usar?",
+                options: ["justify-content: center", "align-items: center", "flex-basis", "margin: auto"],
+                answer: "align-items: center"
+            },
+            {
+                question: "4. Qual valor de `justify-content` garante que haja **espaço uniforme ao redor** de cada item (colocando metade desse espaço nas extremidades)?",
+                options: ["space-between", "space-evenly", "space-around", "start"],
+                answer: "space-around"
+            },
+            {
+                question: "5. Qual é o principal benefício de usar a propriedade **`gap`** no Flexbox?",
+                options: ["Define o tamanho mínimo dos itens", "Cria espaço entre os itens sem afetar as bordas", "Alinha os itens ao longo do eixo cruzado", "Controla a ordem de exibição dos itens"],
+                answer: "Cria espaço entre os itens sem afetar as bordas"
+            },
+            {
+                question: "6. Qual é a sintaxe CSS correta para definir um `gap` de 20px entre as colunas e 10px entre as linhas?",
+                options: ["gap: 10px 20px", "gap: 20px 10px", "row-gap: 10px; column-gap: 20px", "flex-gap: 20px 10px"],
+                answer: "gap: 10px 20px"
+            }
+        ];
+
+        let shuffledQuestions = []; // Array para as perguntas embaralhadas
+        let userAnswers = []; // Array para armazenar as respostas do usuário
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const questionsList = document.getElementById('questions-list');
+            const submitButton = document.getElementById('submit-button');
+            const resultsArea = document.getElementById('results-area');
+            const finalMessage = document.getElementById('final-message');
+            const scoreDisplay = document.getElementById('score-display');
+            const restartButton = document.getElementById('restart-button');
+
+            // --- Funções do Quiz ---
+
+            // Inicia ou Recomeça o Quiz
+            function startQuiz() {
+                // 1. Cria uma cópia profunda das perguntas e as embaralha
+                shuffledQuestions = JSON.parse(JSON.stringify(originalQuestions)); 
+                shuffleArray(shuffledQuestions);
+
+                // 2. Reseta as respostas do usuário e a UI
+                userAnswers = new Array(shuffledQuestions.length).fill(null);
+                resultsArea.classList.add('hidden');
+                submitButton.classList.remove('hidden');
+
+                // 3. Renderiza as perguntas embaralhadas
+                renderQuestions();
+            }
+
+            // Função para renderizar as perguntas
+            function renderQuestions() {
+                questionsList.innerHTML = '';
+                shuffledQuestions.forEach((q, qIndex) => {
+                    const questionDiv = document.createElement('div');
+                    // Aplica a nova classe de estilo forte à pergunta
+                    questionDiv.className = 'question-container-styled'; 
+                    
+                    // Ajusta a numeração para refletir a ordem atual
+                    questionDiv.innerHTML = `<p class="text-xl font-bold mb-4 text-house-gold">Pergunta ${(qIndex + 1)}: ${q.question.substring(q.question.indexOf('.') + 1).trim()}</p>`;
+
+                    const optionsDiv = document.createElement('div');
+                    
+                    // Embaralha as opções antes de renderizar
+                    const shuffledOptions = [...q.options];
+                    shuffleArray(shuffledOptions);
+
+                    shuffledOptions.forEach((option) => {
+                        const optionDiv = document.createElement('div');
+                        optionDiv.className = 'quiz-option';
+                        optionDiv.textContent = option;
+                        optionDiv.dataset.questionIndex = qIndex;
+                        optionDiv.dataset.value = option;
+
+                        // Se já houver uma resposta selecionada (após um recomeço), marca visualmente
+                        if (userAnswers[qIndex] === option) {
+                            optionDiv.classList.add('selected-option');
+                        }
+
+                        optionDiv.addEventListener('click', () => handleOptionClick(qIndex, optionDiv));
+                        optionsDiv.appendChild(optionDiv);
+                    });
+                    
+                    questionDiv.appendChild(optionsDiv);
+                    questionsList.appendChild(questionDiv);
+                });
+            }
+
+            // Função para lidar com o clique na opção
+            function handleOptionClick(qIndex, clickedOption) {
+                const questionDiv = clickedOption.closest('.question-container-styled');
+                
+                // Remove a seleção de todas as opções daquela pergunta
+                questionDiv.querySelectorAll('.quiz-option').forEach(opt => {
+                    opt.classList.remove('selected-option');
+                });
+
+                // Marca a opção clicada
+                clickedOption.classList.add('selected-option');
+                
+                // Salva a resposta do usuário
+                userAnswers[qIndex] = clickedOption.dataset.value;
+            }
+
+            // Função para verificar e exibir os resultados
+            function checkResults() {
+                let score = 0;
+                questionsList.querySelectorAll('.question-container-styled').forEach((questionDiv, qIndex) => {
+                    const correctAnswer = shuffledQuestions[qIndex].answer; // Usa a resposta correta da lista embaralhada
+                    const selectedOption = userAnswers[qIndex];
+                    
+                    // Desabilita os cliques e remove a classe de cursor
+                    questionDiv.querySelectorAll('.quiz-option').forEach(opt => {
+                        opt.style.pointerEvents = 'none';
+                        opt.style.cursor = 'default';
+                    });
+                    
+                    // Verifica e colore
+                    questionDiv.querySelectorAll('.quiz-option').forEach(opt => {
+                        opt.classList.remove('selected-option');
+                        
+                        if (opt.dataset.value === correctAnswer) {
+                            opt.classList.add('correct');
+                        }
+                        
+                        if (opt.dataset.value === selectedOption && selectedOption !== correctAnswer) {
+                            opt.classList.add('incorrect');
+                        }
+                    });
+
+                    // Conta a pontuação
+                    if (selectedOption === correctAnswer) {
+                        score++;
+                    }
+                });
+
+                // Exibe a pontuação final
+                const totalQuestions = shuffledQuestions.length;
+                const percentage = (score / totalQuestions) * 100;
+
+                let message = "";
+                let resultClass = "results-area-styled";
+
+                if (percentage === 100) {
+                    message = "🏆 Mestre Supremo do Flexbox! Você Conquistou o Trono!";
+                    resultClass += " results-area-win";
+                    finalMessage.classList.remove('text-house-gold');
+                    finalMessage.classList.add('text-white');
+                } else if (percentage >= 75) {
+                    message = "🏰 Forte Candidato! Quase Chegando ao Trono.";
+                    finalMessage.classList.remove('text-white');
+                    finalMessage.classList.add('text-house-gold');
+                } else if (percentage >= 50) {
+                    message = "🛡️ Recrute Mais Conhecimento. Continue o Treinamento.";
+                    finalMessage.classList.remove('text-white');
+                    finalMessage.classList.add('text-house-gold');
+                } else {
+                    message = "🔥 Volte ao início. O Flexbox é um campo de batalha difícil.";
+                    resultClass += " results-area-fail";
+                    finalMessage.classList.remove('text-house-gold');
+                    finalMessage.classList.add('text-white');
+                }
+
+                submitButton.classList.add('hidden');
+                resultsArea.classList.remove('hidden');
+                // Aplica a nova classe de estilo forte e dinâmica
+                resultsArea.className = `mt-8 p-6 rounded-lg text-center border-4 ${resultClass}`;
+                scoreDisplay.classList.remove('text-house-silver');
+                scoreDisplay.classList.add('text-white');
+                finalMessage.textContent = message;
+                scoreDisplay.textContent = `Sua pontuação: ${score} de ${totalQuestions} (${percentage.toFixed(0)}%)`;
+            }
+
+            // --- Event Listeners ---
+            
+            submitButton.addEventListener('click', checkResults);
+            
+            // O botão de recomeçar agora chama a função startQuiz() para embaralhar novamente.
+            restartButton.addEventListener('click', startQuiz);
+
+            // Inicia o Quiz (Primeira rodada)
+            startQuiz();
+        });
+    </script>
+</body>
+</html>

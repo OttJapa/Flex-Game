@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flexbox Game: Explicações</title>
+    <!-- Carrega o Tailwind CSS para estilização moderna e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Cores Temáticas de Thrones: Ouro, Vermelho Sangue, Pedra Escura */
+        :root {
+            --house-gold: #D4AF37; /* Gold/Ouro */
+            --house-red: #8B0000; /* Deep Red/Vermelho Escuro */
+            --house-stone: #1c1c1c; /* Background Quase Preto */
+            --house-silver: #A9A9A9; /* Silver/Prata */
+        }
+        body {
+            /* Usando Georgia como uma fonte serifada forte para tema medieval */
+            font-family: 'Georgia', serif; 
+            background-color: var(--house-stone);
+            color: var(--house-silver);
+        }
+        
+        /* Contêiner Principal da Demonstração */
+        .container-flex {
+            min-height: 250px;
+            border: 4px solid var(--house-red); /* Borda em vermelho forte */
+            background-color: #383838; /* Fundo mais escuro */
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); /* Brilho dourado sutil */
+            transition: all 0.5s ease-in-out;
+            display: flex; 
+        }
+        .item-flex {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            border-radius: 8px;
+            border: 2px solid var(--house-silver); /* Borda de prata para os itens */
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+            transition: all 0.5s ease-in-out;
+        }
+
+        /* Estilo dos Botões de Controle e Navegação */
+        .button-control {
+            background-color: var(--house-gold);
+            color: #1c1c1c; /* Texto escuro no ouro */
+            padding: 10px 16px; /* Mais proeminente */
+            border-radius: 4px;
+            border: 2px solid var(--house-silver);
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 3px 3px 0 #1c1c1c; /* Efeito 3D */
+            transition: background-color 0.2s, transform 0.1s, box-shadow 0.1s;
+        }
+        .button-control:hover {
+            background-color: #C1992A; /* Ouro mais escuro no hover */
+            transform: translateY(-2px);
+            box-shadow: 5px 5px 0 #1c1c1c; /* Sombra mais destacada */
+        }
+        .active-btn {
+            background-color: var(--house-red) !important;
+            color: white;
+            box-shadow: 0 0 0 3px var(--house-gold); /* Contorno dourado */
+            transform: none;
+        }
+        .code-snippet {
+            background-color: #000; /* Preto absoluto para código */
+            color: #4CAF50; /* Destaque verde hacker */
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            border: 1px solid var(--house-silver);
+        }
+        h1 {
+            color: var(--house-gold); /* Título em Ouro */
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen">
+
+    <main class="w-full max-w-6xl mx-auto">
+        
+        <!-- Navegação Principal - Botões de Transição entre Páginas -->
+        <nav class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4 mb-12 p-3 bg-[#2c2c2c] shadow-2xl rounded-lg border-2 border-amber-500">
+            <!-- Botão da Página Atual (Ativo) -->
+            <a href="index.html" class="button-control active-btn text-center">
+                1. O Mestre dos Códigos (Explicações)
+            </a>
+            <!-- Botão para a Página de Jogos -->
+            <a href="jogos.html" class="button-control text-center">
+                2. Treinamento de Batalha (Jogos)
+            </a>
+            <!-- Botão para o Quiz Final -->
+            <a href="quiz.html" class="button-control text-center">
+                3. A Prova Final (Quiz)
+            </a>
+        </nav>
+
+        <h1 class="text-4xl font-extrabold text-center mb-6 md:text-5xl">
+            👑 O Trono de Flexbox: Entenda o Alinhamento
+        </h1>
+        <p class="text-lg text-center mb-8 text-gray-300">
+            Comande seus itens! Clique nas ordens abaixo para ver como as propriedades do **Display Flex** alinham seus súditos no contêiner.
+        </p>
+
+        <!-- Área de Demonstração Visual -->
+        <section class="bg-[#2c2c2c] p-6 md:p-10 rounded-xl shadow-2xl mb-10 border border-house-silver">
+            <h2 class="text-2xl font-bold mb-4 text-house-gold">A Disposição das Tropas:</h2>
+            
+            <!-- Contêiner Flex principal -->
+            <div id="flex-container" class="container-flex flex-row justify-start items-start gap-0 rounded-lg p-3">
+                <div class="item-flex" style="background-color: #E91E63;">1</div>
+                <div class="item-flex" style="background-color: #2196F3;">2</div>
+                <div class="item-flex" style="background-color: #FFEB3B; color: #1c1c1c;">3</div>
+            </div>
+
+            <!-- Controles -->
+            <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Coluna 1: justify-content e gap -->
+                <div>
+                    <h3 class="text-xl font-semibold mb-3 text-gray-300">1. justify-content (Comando Principal - Eixo X)</h3>
+                    <p class="text-sm text-gray-400 mb-3">Define onde os itens serão posicionados no eixo principal.</p>
+                    <div id="justify-controls" class="flex flex-wrap gap-3">
+                        <button data-value="justify-start" class="button-control active-btn">start</button>
+                        <button data-value="justify-center" class="button-control">center</button>
+                        <button data-value="justify-end" class="button-control">end</button>
+                        <button data-value="justify-between" class="button-control">space-between</button>
+                        <button data-value="justify-around" class="button-control">space-around</button>
+                        <button data-value="justify-evenly" class="button-control">space-evenly</button>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-3 text-gray-300">3. gap (Distância entre Unidades)</h3>
+                    <p class="text-sm text-gray-400 mb-3">Define o espaço de separação entre as unidades.</p>
+                    <div id="gap-controls" class="flex flex-wrap gap-3">
+                        <button data-value="gap-0" class="button-control active-btn">0</button>
+                        <button data-value="gap-4" class="button-control">1rem</button>
+                        <button data-value="gap-8" class="button-control">2rem</button>
+                        <button data-value="gap-12" class="button-control">3rem</button>
+                    </div>
+                </div>
+
+                <!-- Coluna 2: align-items e Código CSS -->
+                <div>
+                    <h3 class="text-xl font-semibold mb-3 text-gray-300">2. align-items (Comando Cruzado - Eixo Y)</h3>
+                    <p class="text-sm text-gray-400 mb-3">Controla o alinhamento perpendicular dos itens (altura).</p>
+                    <div id="align-controls" class="flex flex-wrap gap-3">
+                        <button data-value="items-start" class="button-control active-btn">start</button>
+                        <button data-value="items-center" class="button-control">center</button>
+                        <button data-value="items-end" class="button-control">end</button>
+                        <button data-value="items-stretch" class="button-control">stretch</button>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-3 text-gray-300">Códex CSS Revelado:</h3>
+                    <div class="code-snippet">
+                        <pre id="css-code" class="text-sm">.container {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 0;
+}</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('flex-container');
+            const cssCodeElement = document.getElementById('css-code');
+            
+            // Estado inicial do CSS
+            let currentJustify = 'justify-start';
+            let currentAlign = 'items-start';
+            let currentGap = 'gap-0';
+
+            // --- Funções de Atualização ---
+            function updateCssCode() {
+                // Mapeia classes Tailwind para valores CSS nativos
+                const justifyMap = {
+                    'justify-start': 'flex-start',
+                    'justify-center': 'center',
+                    'justify-end': 'flex-end',
+                    'justify-between': 'space-between',
+                    'justify-around': 'space-around',
+                    'justify-evenly': 'space-evenly',
+                };
+                const alignMap = {
+                    'items-start': 'flex-start',
+                    'items-center': 'center',
+                    'items-end': 'flex-end',
+                    'items-stretch': 'stretch',
+                };
+                const gapMap = {
+                    'gap-0': '0',
+                    'gap-4': '1rem', 
+                    'gap-8': '2rem',
+                    'gap-12': '3rem',
+                };
+
+                const justifyValue = justifyMap[currentJustify] || 'flex-start';
+                const alignValue = alignMap[currentAlign] || 'flex-start';
+                const gapValue = gapMap[currentGap] || '0';
+
+                cssCodeElement.innerHTML = `.container {
+  display: flex;
+  justify-content: ${justifyValue};
+  align-items: ${alignValue};
+  gap: ${gapValue};
+}`;
+            }
+
+            // Função genérica para lidar com cliques nos controles
+            function handleControlClick(event, category) {
+                const button = event.target;
+                if (button.tagName !== 'BUTTON') return;
+
+                const value = button.getAttribute('data-value');
+                
+                // Remove a classe ativa de todos os botões da categoria
+                const parent = button.closest('div');
+                parent.querySelectorAll('button').forEach(btn => {
+                    btn.classList.remove('active-btn');
+                });
+
+                // Adiciona a classe ativa ao botão clicado
+                button.classList.add('active-btn');
+
+                // Atualiza o contêiner e o estado
+                container.classList.remove(
+                    currentJustify, 
+                    currentAlign, 
+                    currentGap
+                );
+
+                if (category === 'justify') {
+                    currentJustify = value;
+                } else if (category === 'align') {
+                    currentAlign = value;
+                } else if (category === 'gap') {
+                    currentGap = value;
+                }
+
+                container.classList.add(
+                    currentJustify, 
+                    currentAlign, 
+                    currentGap
+                );
+
+                updateCssCode();
+            }
+
+            // Adiciona listeners aos grupos de controle
+            document.getElementById('justify-controls').addEventListener('click', (e) => handleControlClick(e, 'justify'));
+            document.getElementById('align-controls').addEventListener('click', (e) => handleControlClick(e, 'align'));
+            document.getElementById('gap-controls').addEventListener('click', (e) => handleControlClick(e, 'gap'));
+            
+            // Inicializa o código CSS no carregamento
+            updateCssCode();
+        });
+    </script>
+</body>
+</html>

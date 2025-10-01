@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flexbox Game: Treinamento</title>
+    <!-- Carrega o Tailwind CSS para estilização moderna e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Cores Temáticas de Thrones: Ouro, Vermelho Sangue, Pedra Escura */
+        :root {
+            --house-gold: #D4AF37; /* Gold/Ouro */
+            --house-red: #8B0000; /* Deep Red/Vermelho Escuro */
+            --house-stone: #1c1c1c; /* Background Quase Preto */
+            --house-silver: #A9A9A9; /* Silver/Prata */
+        }
+        body {
+            /* Usando Georgia como uma fonte serifada forte para tema medieval */
+            font-family: 'Georgia', serif; 
+            background-color: var(--house-stone);
+            color: var(--house-silver);
+        }
+        
+        /* Contêineres do Jogo - Estilo Mais Épico */
+        .container-flex {
+            min-height: 180px;
+            height: 180px; /* Altura fixa para alinhar itens */
+            border: 5px solid var(--house-red); /* Borda em vermelho forte, mais grossa */
+            background-color: #383838; /* Fundo mais escuro */
+            transition: all 0.5s ease-in-out;
+            display: flex; 
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.8); /* Sombra interna para profundidade */
+        }
+
+        /* Contêiner Alvo (Objetivo) */
+        .container-goal {
+            border-color: var(--house-gold); /* Ouro para o Alvo */
+            border-style: dashed;
+        }
+        
+        /* Itens (Dragões) - Mais estilo 3D/épico */
+        .item-flex {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            border-radius: 6px; /* Levemente mais arredondado */
+            border: 3px solid var(--house-silver); /* Borda mais grossa */
+            box-shadow: 0 4px 8px rgba(0,0,0,0.8), inset 0 0 10px rgba(255, 255, 255, 0.2); /* Sombra externa e brilho interno */
+            transition: all 0.5s ease-in-out;
+            font-size: 1.8rem; /* Emoji de Dragão maior */
+        }
+
+        /* Estilo dos Botões de Controle e Navegação (Copiado de index.html) */
+        .button-control {
+            background-color: var(--house-gold);
+            color: #1c1c1c;
+            padding: 10px 16px;
+            border-radius: 4px;
+            border: 2px solid var(--house-silver);
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 3px 3px 0 #1c1c1c;
+            transition: background-color 0.2s, transform 0.1s, box-shadow 0.1s;
+        }
+        .button-control:hover {
+            background-color: #C1992A;
+            transform: translateY(-2px);
+            box-shadow: 5px 5px 0 #1c1c1c;
+        }
+        .active-btn {
+            background-color: var(--house-red) !important;
+            color: white;
+            box-shadow: 0 0 0 3px var(--house-gold);
+            transform: none;
+        }
+        .nav-btn {
+            background-color: #383838; /* Botões de navegação não-ativos */
+            color: var(--house-gold);
+        }
+
+        /* Estilo para a Missão (level-display) */
+        #level-display {
+            background-color: #383838;
+            padding: 1rem;
+            border: 2px solid var(--house-gold);
+            border-radius: 6px;
+            text-shadow: 1px 1px 2px #000;
+            font-size: 1.1rem; /* Ajustado para caber melhor, mas mais visível */
+            line-height: 1.4;
+            flex-grow: 1; /* Para ocupar o espaço */
+        }
+
+        /* Estilo para a Mensagem de Feedback (Resultado) */
+        #feedback-message {
+            border-radius: 8px;
+            padding: 1.5rem;
+            font-size: 1.5rem;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            margin-top: 1rem;
+            border: 3px solid; /* Adiciona borda para ser definido pela cor do JS */
+        }
+
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen">
+
+    <main class="w-full max-w-6xl mx-auto">
+        
+        <!-- Navegação Principal -->
+        <nav class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4 mb-12 p-3 bg-[#2c2c2c] shadow-2xl rounded-lg border-2 border-amber-500">
+            <a href="index.html" class="button-control nav-btn text-center">
+                1. O Mestre dos Códigos (Explicações)
+            </a>
+            <span class="button-control active-btn text-center">
+                2. Treinamento de Batalha (Aqui!)
+            </span>
+            <a href="quiz.html" class="button-control nav-btn text-center">
+                3. A Prova Final (Quiz)
+            </a>
+        </nav>
+
+        <h1 class="text-4xl font-extrabold text-center mb-6 md:text-5xl text-house-gold">
+            ⚔️ Treinamento de Batalha Flexbox
+        </h1>
+        <p class="text-lg text-center mb-8 text-gray-300">
+            Receba suas ordens! Use **justify-content**, **align-items** e **gap** para posicionar seus Dragões (os itens) no contêiner de Treinamento, igual ao contêiner Alvo.
+        </p>
+
+        <!-- Área do Jogo -->
+        <section class="bg-[#2c2c2c] p-4 md:p-8 rounded-xl shadow-2xl border border-house-silver">
+            
+            <!-- Indicador de Nível e Missão (A Pergunta) -->
+            <div class="flex flex-col sm:flex-row justify-between items-center sm:items-stretch mb-6 gap-4">
+                <h2 id="level-display" class="text-2xl font-bold text-house-gold">Nível 1 de 4</h2> <!-- Conteúdo atualizado pelo JS -->
+                <button id="check-button" class="button-control bg-house-red hover:bg-red-900 text-white w-full sm:w-auto">
+                    Verificar Posição
+                </button>
+            </div>
+
+            <!-- Contêiner Alvo (Objetivo) -->
+            <div class="mb-6">
+                <h3 class="text-lg font-semibold text-gray-400 mb-2">🛡️ Alvo (Objetivo)</h3>
+                <div id="goal-container" class="container-flex container-goal rounded-lg p-3">
+                    <!-- Itens do Alvo serão gerados via JS -->
+                </div>
+            </div>
+
+            <!-- Contêiner de Treinamento (Jogador) -->
+            <div class="mb-8">
+                <h3 class="text-lg font-semibold text-gray-400 mb-2">⚔️ Seu Contêiner (Treinamento)</h3>
+                <div id="player-container" class="container-flex flex-row justify-start items-start gap-0 rounded-lg p-3">
+                    <div class="item-flex" style="background-color: #E91E63;">🔥</div>
+                    <div class="item-flex" style="background-color: #2196F3;">🧊</div>
+                    <div class="item-flex" style="background-color: #FFEB3B; color: #1c1c1c;">⚡</div>
+                </div>
+            </div>
+
+            <!-- Controles (Comandos de Batalha) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                
+                <!-- justify-content -->
+                <div>
+                    <h3 class="text-xl font-semibold mb-3 text-gray-300">justify-content (Eixo Principal)</h3>
+                    <div id="justify-controls" class="flex flex-wrap gap-2">
+                        <button data-flex-prop="justify" data-value="justify-start" class="button-control active-btn">start</button>
+                        <button data-flex-prop="justify" data-value="justify-center" class="button-control">center</button>
+                        <button data-flex-prop="justify" data-value="justify-end" class="button-control">end</button>
+                        <button data-flex-prop="justify" data-value="justify-between" class="button-control">between</button>
+                    </div>
+                </div>
+
+                <!-- align-items -->
+                <div>
+                    <h3 class="text-xl font-semibold mb-3 text-gray-300">align-items (Eixo Cruzado)</h3>
+                    <div id="align-controls" class="flex flex-wrap gap-2">
+                        <button data-flex-prop="align" data-value="items-start" class="button-control active-btn">start</button>
+                        <button data-flex-prop="align" data-value="items-center" class="button-control">center</button>
+                        <button data-flex-prop="align" data-value="items-end" class="button-control">end</button>
+                        <button data-flex-prop="align" data-value="items-stretch" class="button-control">stretch</button>
+                    </div>
+                </div>
+
+                <!-- gap -->
+                <div>
+                    <h3 class="text-xl font-semibold mb-3 text-gray-300">gap (Distância)</h3>
+                    <div id="gap-controls" class="flex flex-wrap gap-2">
+                        <button data-flex-prop="gap" data-value="gap-0" class="button-control active-btn">0</button>
+                        <button data-flex-prop="gap" data-value="gap-4" class="button-control">1rem</button>
+                        <button data-flex-prop="gap" data-value="gap-8" class="button-control">2rem</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Área de Mensagens (Feedback) - O Resultado Fica Mais Visível Aqui -->
+            <div id="feedback-message" class="p-4 rounded-lg text-center text-xl font-bold transition-all duration-300">
+                Aguardando suas ordens, Comandante.
+            </div>
+
+            <button id="next-level-button" class="button-control w-full mt-4 hidden bg-house-gold text-stone-900">
+                Avance para a Próxima Prova &rarr;
+            </button>
+            
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const goalContainer = document.getElementById('goal-container');
+            const playerContainer = document.getElementById('player-container');
+            const checkButton = document.getElementById('check-button');
+            const nextButton = document.getElementById('next-level-button');
+            const feedbackMessage = document.getElementById('feedback-message');
+            const levelDisplay = document.getElementById('level-display');
+            
+            // Estado atual do jogador
+            let currentJustify = 'justify-start';
+            let currentAlign = 'items-start';
+            let currentGap = 'gap-0';
+            let currentLevelIndex = 0;
+
+            // --- Configuração dos Níveis de Batalha (4 NÍVEIS AGORA) ---
+            const levels = [
+                { 
+                    description: "Ordem 1: A Reunião do Conselho. Concentre todas as suas unidades no exato centro do mapa para proteger o rei.",
+                    justify: 'justify-center',
+                    align: 'items-center',
+                    gap: 'gap-0',
+                    items: 3
+                },
+                { 
+                    description: "Ordem 2: Vigília do Leste. Envie as tropas para a fronteira final (direita) e mantenha-as na posição superior da muralha.",
+                    justify: 'justify-end',
+                    align: 'items-start',
+                    gap: 'gap-0',
+                    items: 3
+                },
+                { 
+                    description: "Ordem 3: Patrulha nas Terras. Distribua uniformemente as tropas por toda a largura do território (space-between), mantendo-as na altura central para cobertura.",
+                    justify: 'justify-between',
+                    align: 'items-center',
+                    gap: 'gap-0',
+                    items: 4
+                },
+                {
+                    description: "Ordem Final: Defesa no Portão. Alinhe as tropas na base inferior da fortaleza (end) e mantenha um espaçamento tático (`gap-4`) entre elas.",
+                    justify: 'justify-start',
+                    align: 'items-end',
+                    gap: 'gap-4',
+                    items: 3
+                }
+                /* O nível 5 anterior foi removido */
+            ];
+
+            // Emojis para os Dragões (Itens)
+            const itemEmojis = ['🔥', '🧊', '⚡', '⛰️', '🌊'];
+            const itemColors = ['#E91E63', '#2196F3', '#FFEB3B', '#795548', '#00BCD4'];
+
+
+            // --- Funções do Jogo ---
+
+            // Função para gerar os itens no contêiner alvo/jogador
+            function renderItems(container, count) {
+                container.innerHTML = '';
+                for (let i = 0; i < count; i++) {
+                    const item = document.createElement('div');
+                    item.className = 'item-flex';
+                    item.style.backgroundColor = itemColors[i % itemColors.length];
+                    // Para o item-3 amarelo, o texto deve ser escuro para contraste
+                    if (item.style.backgroundColor === '#FFEB3B') {
+                         item.style.color = '#1c1c1c';
+                    }
+                    item.textContent = itemEmojis[i % itemEmojis.length];
+                    container.appendChild(item);
+                }
+                // Adiciona a classe 'items-stretch' para funcionar corretamente com 'align-items: stretch' no alvo
+                if (container.id === 'goal-container' && container.classList.contains('items-stretch')) {
+                    container.querySelectorAll('.item-flex').forEach(item => {
+                        item.style.height = 'auto'; // Permite o stretch
+                    });
+                }
+            }
+
+
+            // Carrega um novo nível no contêiner alvo
+            function loadLevel(index) {
+                const level = levels[index];
+                levelDisplay.textContent = `Nível ${index + 1} de ${levels.length}: ${level.description}`; // Usa a descrição completa como display do nível
+
+                // 1. Configura o Alvo
+                // Remove todas as classes de alinhamento e gap anteriores
+                goalContainer.className = 'container-flex container-goal rounded-lg p-3'; 
+                // Adiciona as classes do nível
+                goalContainer.classList.add('flex-row', level.justify, level.align, level.gap);
+                renderItems(goalContainer, level.items);
+
+                // 2. Reseta o Jogador (apenas classes visuais)
+                playerContainer.className = 'container-flex flex-row justify-start items-start gap-0 rounded-lg p-3';
+                renderItems(playerContainer, level.items);
+                currentJustify = 'justify-start';
+                currentAlign = 'items-start';
+                currentGap = 'gap-0';
+                
+                // 3. Reseta a UI de Controles
+                resetControls();
+                
+                // 4. Esconde/Exibe botões
+                checkButton.classList.remove('hidden');
+                nextButton.classList.add('hidden');
+                updateFeedback("Aguardando suas ordens, Comandante.", 'bg-gray-700 text-house-silver');
+            }
+            
+            // Reseta a seleção visual dos botões de controle
+            function resetControls() {
+                document.querySelectorAll('.button-control').forEach(btn => {
+                    btn.classList.remove('active-btn');
+                    const prop = btn.getAttribute('data-flex-prop');
+                    const value = btn.getAttribute('data-value');
+                    
+                    // Define o estado inicial ativo visualmente
+                    if ((prop === 'justify' && value === 'justify-start') ||
+                        (prop === 'align' && value === 'items-start') ||
+                        (prop === 'gap' && value === 'gap-0')) {
+                        btn.classList.add('active-btn');
+                    }
+                });
+            }
+
+            // Atualiza o contêiner do jogador
+            function updatePlayerContainer(prop, value) {
+                // Remove a classe anterior
+                if (prop === 'justify') {
+                    playerContainer.classList.remove(currentJustify);
+                    currentJustify = value;
+                } else if (prop === 'align') {
+                    playerContainer.classList.remove(currentAlign);
+                    currentAlign = value;
+                } else if (prop === 'gap') {
+                    playerContainer.classList.remove(currentGap);
+                    currentGap = value;
+                }
+
+                // Adiciona a nova classe
+                playerContainer.classList.add(value);
+            }
+
+            // Atualiza a mensagem de feedback e a estilização
+            function updateFeedback(message, classes) {
+                // Adicionando um estilo base forte para a visibilidade do resultado
+                feedbackMessage.className = `p-4 rounded-lg text-center text-xl font-bold transition-all duration-300 shadow-2xl ${classes}`;
+                feedbackMessage.textContent = message;
+                
+                // Aplicando as cores de borda/fundo conforme o estado para maior visibilidade
+                if (classes.includes('bg-house-gold')) {
+                    // Sucesso: Dourado (Vitória)
+                    feedbackMessage.style.borderColor = 'var(--house-gold)';
+                    feedbackMessage.style.backgroundColor = '#554823'; // Fundo mais escuro para o texto preto
+                    feedbackMessage.style.color = 'var(--house-gold)';
+                } else if (classes.includes('bg-house-red')) {
+                    // Erro: Vermelho (Derrota)
+                    feedbackMessage.style.borderColor = 'var(--house-red)';
+                    feedbackMessage.style.backgroundColor = '#4d1919'; // Fundo mais escuro para o texto branco
+                    feedbackMessage.style.color = 'white';
+                } else {
+                    // Normal
+                    feedbackMessage.style.borderColor = 'var(--house-silver)';
+                    feedbackMessage.style.backgroundColor = '#383838';
+                    feedbackMessage.style.color = 'var(--house-silver)';
+                }
+            }
+
+            // Checa a condição de vitória
+            function checkWin() {
+                const level = levels[currentLevelIndex];
+                
+                const isJustifyMatch = currentJustify === level.justify;
+                const isAlignMatch = currentAlign === level.align;
+                const isGapMatch = currentGap === level.gap;
+
+                if (isJustifyMatch && isAlignMatch && isGapMatch) {
+                    // VITORIA
+                    updateFeedback("Vitória para sua Casa! O comando foi executado com perfeição.", 'bg-house-gold text-stone-900 shadow-2xl');
+                    
+                    checkButton.classList.add('hidden');
+                    nextButton.classList.remove('hidden');
+
+                    if (currentLevelIndex === levels.length - 1) {
+                         nextButton.textContent = "Completei o Treinamento! Ir para o Quiz Final &rarr;";
+                         nextButton.setAttribute('data-final', 'true');
+                    }
+                } else {
+                    // ERRO
+                    let errorMsg = "A Posição está incorreta. ";
+                    if (!isJustifyMatch) errorMsg += "O comando Principal (**justify-content**) está errado. ";
+                    if (!isAlignMatch) errorMsg += "O comando Cruzado (**align-items**) está errado. ";
+                    if (!isGapMatch) errorMsg += "A Distância (**gap**) está errada. ";
+
+                    updateFeedback(errorMsg, 'bg-house-red text-white shadow-2xl');
+                }
+            }
+
+            // --- Event Listeners ---
+            
+            // 1. Controles de Flexbox
+            document.querySelectorAll('#justify-controls button, #align-controls button, #gap-controls button').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const prop = e.target.getAttribute('data-flex-prop');
+                    const value = e.target.getAttribute('data-value');
+
+                    // Atualiza o estado interno e visual do contêiner
+                    updatePlayerContainer(prop, value);
+                    
+                    // Atualiza o estado ativo do botão
+                    e.target.closest('div').querySelectorAll('button').forEach(btn => btn.classList.remove('active-btn'));
+                    e.target.classList.add('active-btn');
+                });
+            });
+
+            // 2. Botão de Checagem
+            checkButton.addEventListener('click', checkWin);
+
+            // 3. Botão Próximo Nível/Quiz
+            nextButton.addEventListener('click', () => {
+                if (nextButton.getAttribute('data-final') === 'true') {
+                    window.location.href = 'quiz.html'; // Redireciona para o quiz final
+                } else {
+                    currentLevelIndex++;
+                    if (currentLevelIndex < levels.length) {
+                        loadLevel(currentLevelIndex);
+                    } else {
+                        // Caso de segurança, se por algum motivo ultrapassar os níveis
+                        updateFeedback("Treinamento concluído! Siga para a Prova Final.", 'bg-house-gold text-stone-900');
+                        nextButton.textContent = "Ir para o Quiz Final &rarr;";
+                        nextButton.setAttribute('data-final', 'true');
+                        nextButton.classList.remove('hidden');
+                        checkButton.classList.add('hidden');
+                    }
+                }
+            });
+
+            // Inicia o Jogo
+            loadLevel(currentLevelIndex);
+        });
+    </script>
+</body>
+</html>
